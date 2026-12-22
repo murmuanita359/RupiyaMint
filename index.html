@@ -250,7 +250,7 @@
   <section class="hero">
     <div class="hero-inner">
       <div>
-        <div class="pill">✨ Verified Indian Rewards Platform • v3.5</div>
+        <div class="pill">✨ 🎁 ₹10 Signup Bonus • ₹50 Refer Bonus • 4 Live Games</div>
         <h1>Earn Daily Coins &amp; Withdraw via <span>PhonePe / UPI</span></h1>
         <p>Complete genuine quizzes, surveys, daily check-ins, live spin wheel, and real metallic scratch cards. Track every Coin transparently and withdraw directly to your UPI ID.</p>
         <div class="hero-cta">
@@ -260,7 +260,7 @@
         <div class="hero-stats">
           <div class="hstat"><b>100 Coins</b><span>= ₹1.00 INR</span></div>
           <div class="hstat"><b>₹100 Min</b><span>UPI / PhonePe</span></div>
-          <div class="hstat"><b>100% Free</b><span>No Joining Fee</span></div>
+          <div class="hstat"><b>₹10 + ₹50</b><span>Signup &amp; Refer</span></div>
         </div>
       </div>
 
@@ -357,8 +357,9 @@
       <h2 id="auth-title" style="margin:0 0 4px;color:var(--navy)">Sign In to RupiyaMint</h2>
       <p style="margin:0 0 16px;font-size:13px;color:var(--muted)">Your Coins &amp; Wallet sync automatically with the Android app.</p>
 
-      <div id="auth-name-wrap" class="hidden" style="margin-bottom:10px">
+      <div id="auth-name-wrap" class="hidden" style="margin-bottom:10px;display:flex;flex-direction:column;gap:10px">
         <input id="auth-name" class="input" type="text" placeholder="Full Name" />
+        <input id="auth-ref" class="input" type="text" placeholder="Referral Code (Optional — ₹50 Refer Bonus)" />
       </div>
       <div style="margin-bottom:10px">
         <input id="auth-email" class="input" type="email" placeholder="Gmail / Email Address" />
@@ -447,6 +448,21 @@
         <button class="btn btn-navy" style="padding:14px" onclick="openSpinModal()">🎡 Spin &amp; Win</button>
         <button class="btn btn-gold" style="padding:14px" onclick="openScratchModal()">✨ Scratch Card</button>
       </div>
+      <div style="font-weight:800;color:var(--navy);font-size:15px;margin-top:4px">🎮 Play &amp; Earn Game Zone</div>
+      <div class="grid2">
+        <button class="card" style="text-align:left;background:linear-gradient(135deg,#065F46,#10B981);color:#fff;border:none" onclick="openGameZone('snake')">
+          <div style="font-size:22px">🐍</div><b>Neon Snake</b><div style="font-size:11px;opacity:.9">Win +50 Coins</div>
+        </button>
+        <button class="card" style="text-align:left;background:linear-gradient(135deg,#3730A3,#6366F1);color:#fff;border:none" onclick="openGameZone('puzzle')">
+          <div style="font-size:22px">🧩</div><b>Brain Puzzle</b><div style="font-size:11px;opacity:.9">Win +50 Coins</div>
+        </button>
+        <button class="card" style="text-align:left;background:linear-gradient(135deg,#9A3412,#F97316);color:#fff;border:none" onclick="openGameZone('ludo')">
+          <div style="font-size:22px">🎲</div><b>Ludo Race</b><div style="font-size:11px;opacity:.9">Win +100 Coins</div>
+        </button>
+        <button class="card" style="text-align:left;background:linear-gradient(135deg,#78350F,#D97706);color:#fff;border:none" onclick="openGameZone('carrom')">
+          <div style="font-size:22px">🎯</div><b>Carrom Board</b><div style="font-size:11px;opacity:.9">Win +100 Coins</div>
+        </button>
+      </div>
       <div id="tasks-list" style="display:flex;flex-direction:column;gap:10px">Loading tasks...</div>
     </div>
 
@@ -456,16 +472,25 @@
       <div class="hero-wallet">
         <div style="font-size:12px;opacity:.8">Available Balance (100 Coins = ₹1.00)</div>
         <div id="w-bal" style="font-size:32px;font-weight:900;margin:4px 0">₹0.00</div>
-        <div id="w-coins" style="font-size:13px;color:#FDE68A;font-weight:700">0 Coins</div>
+        <div id="w-coins" style="font-size:13px;color:#FDE68A;font-weight:700;margin-bottom:14px">0 Coins</div>
+        <div class="grid2">
+          <button class="btn btn-outline" style="width:100%;padding:11px;font-size:13px" onclick="openAddFundsModal()">➕ Add Funds</button>
+          <button class="btn btn-mint" style="width:100%;padding:11px;font-size:13px" onclick="document.getElementById('wd-card').scrollIntoView({behavior:'smooth'})">↗ Withdraw</button>
+        </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="wd-card">
         <div style="font-weight:800;color:var(--navy);margin-bottom:10px">Withdraw via PhonePe / UPI (Min ₹100)</div>
         <div style="display:flex;flex-direction:column;gap:10px">
           <input id="wd-amt" class="input" type="number" placeholder="Amount in ₹ (e.g. 100)" />
           <input id="wd-upi" class="input" type="text" placeholder="Your UPI ID (e.g. name@ybl)" />
           <button class="btn btn-mint" style="width:100%" onclick="submitWithdrawal()">Request UPI Payout</button>
         </div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:800;color:var(--navy);margin-bottom:10px">Add Funds / Deposit History</div>
+        <div id="dep-list" style="display:flex;flex-direction:column;gap:8px;font-size:13px;color:var(--muted)">No deposits yet.</div>
       </div>
 
       <div class="card">
@@ -654,12 +679,36 @@
       uniqueUserId: "EP-" + Math.floor(100000+Math.random()*900000),
       name: dname, email: user.email || "", phoneNumber: "",
       photoUrl: user.photoURL || "", referralCode: rcode,
-      coinBalance: 0, walletBalance: 0, pendingRewards: 0, totalEarnings: 0,
-      todayEarnings: 0, todayEarningsDate: todayKey(), totalWithdrawn: 0,
+      coinBalance: 1000, walletBalance: 10, pendingRewards: 0, totalEarnings: 10,
+      todayEarnings: 10, todayEarningsDate: todayKey(), totalWithdrawn: 0,
       completedTasksCount: 0, checkInStreak: 0, lastCheckInDate: "",
       lastSpinDate: "", lastScratchDate: "", isBlocked: false,
       createdAt: Timestamp.now(), updatedAt: Timestamp.now()
     });
+    const bTxn = genId("SGN");
+    await setDoc(doc(db, "transactions", bTxn), {
+      txnId: bTxn, uid: user.uid, type: "CREDIT", category: "SIGNUP_BONUS",
+      title: "Welcome Signup Bonus (+1000 Coins)", coins: 1000, amount: 10,
+      status: "COMPLETED", createdAt: Timestamp.now()
+    });
+    const refInput = (document.getElementById("auth-ref")?.value || new URLSearchParams(location.search).get("ref") || "").trim().toUpperCase();
+    if (refInput.length >= 4) {
+      try {
+        const ms = await getDocs(query(collection(db, "users"), where("referralCode", "==", refInput), limit(1)));
+        if (!ms.empty && ms.docs[0].id !== user.uid) {
+          const rUid = ms.docs[0].id, rTxn = genId("REF");
+          await updateDoc(doc(db, "users", rUid), {
+            coinBalance: increment(5000), walletBalance: increment(50),
+            totalEarnings: increment(50), updatedAt: Timestamp.now()
+          });
+          await setDoc(doc(db, "transactions", rTxn), {
+            txnId: rTxn, uid: rUid, type: "CREDIT", category: "REFERRAL_BONUS",
+            title: `Referral Bonus: ${dname} (+5000 Coins)`, coins: 5000, amount: 50,
+            status: "COMPLETED", createdAt: Timestamp.now()
+          });
+        }
+      } catch {}
+    }
   }
 
   onAuthStateChanged(auth, async (user) => {
@@ -705,6 +754,18 @@
       const list = snap.docs.map(d => d.data()).sort((a,b) => (b.createdAt?.seconds||0) - (a.createdAt?.seconds||0)).slice(0, 8);
       const el = document.getElementById("home-txns");
       if (!list.length) { el.innerHTML = "No transactions yet. Claim your Daily Check-in!"; return; }
+      const deps = snap.docs.map(d => d.data()).filter(t => t.category === 'ADD_FUNDS').sort((a,b) => (b.createdAt?.seconds||0) - (a.createdAt?.seconds||0));
+      const del = document.getElementById("dep-list");
+      if (del) {
+        if (!deps.length) del.innerHTML = "No deposits yet. Tap '+ Add Funds' above to deposit.";
+        else del.innerHTML = deps.map(d => `
+          <div class="row" style="padding:8px 0;border-bottom:1px solid var(--border)">
+            <div><b style="color:var(--navy)">₹${Number(d.amount||0).toFixed(2)} (${d.coins||0} Coins)</b>
+              <div style="font-size:11px;color:var(--muted)">UTR: ${d.utrReference || d.txnId || ''}</div></div>
+            <span class="badge ${d.status==='COMPLETED'?'badge-green':d.status==='REJECTED'?'badge-red':'badge-gold'}">${d.status}</span>
+          </div>
+        `).join("");
+      }
       el.innerHTML = list.map(t => `
         <div class="row" style="padding:8px 0;border-bottom:1px solid var(--border)">
           <div><b style="color:var(--navy)">${t.title || t.category}</b><div style="font-size:11px;color:var(--muted)">${t.status || 'COMPLETED'}</div></div>
@@ -920,6 +981,77 @@
     }
   };
 
+  // ================= ADD FUNDS (DIRECT UPI + UTR DEPOSIT) =================
+  window.openAddFundsModal = async () => {
+    let adminUpi = "";
+    try {
+      const cfg = await getDoc(doc(db, "config", "app"));
+      if (cfg.exists() && cfg.data().adminUpiId) adminUpi = cfg.data().adminUpiId;
+    } catch {}
+    showModal(`
+      <h3 style="margin:0 0 6px;color:var(--navy)">➕ Add Funds (Direct Deposit)</h3>
+      <p style="margin:0 0 12px;font-size:12px;color:var(--muted)">Amount daalein, PhonePe / GPay / Paytm se pay karein aur UTR number submit karein. Admin verify karke turant Coins add kar denge.</p>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">
+        ${[50,100,200,500].map(a => `<button type="button" class="btn btn-outline-dark" style="padding:6px 12px;font-size:12px" onclick="document.getElementById('dep-amt').value=${a}">₹${a}</button>`).join("")}
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <input id="dep-amt" class="input" type="number" placeholder="Deposit Amount in ₹ (min ₹10)" value="100" />
+        ${adminUpi
+          ? `<div style="background:var(--bg);padding:10px 12px;border-radius:12px;font-size:12px;border:1px dashed var(--navy)">
+               <div>Pay to UPI ID: <b style="color:var(--navy)">${adminUpi}</b></div>
+               <button type="button" class="btn btn-gold" style="width:100%;margin-top:8px;padding:10px;font-size:13px" onclick="launchUpiPay('${adminUpi}')">📲 Pay via PhonePe / GPay / Paytm</button>
+             </div>`
+          : `<div style="background:#FFFBEB;padding:10px 12px;border-radius:12px;font-size:12px;color:#92400E;border:1px solid #FDE68A">
+               Admin ke UPI ID / PhonePe par payment bhejein, phir neeche apna 12-digit UTR Reference ID daal kar submit karein.
+             </div>`
+        }
+        <input id="dep-utr" class="input" type="text" placeholder="UTR / Reference ID (min 6 chars)" />
+      </div>
+      <div class="row" style="margin-top:14px">
+        <button class="btn btn-outline-dark" onclick="closeModal()">Cancel</button>
+        <button id="dep-submit-btn" class="btn btn-mint" onclick="submitAddFunds()">Submit Deposit</button>
+      </div>
+    `);
+  };
+
+  window.launchUpiPay = (upi) => {
+    const amt = parseFloat(document.getElementById("dep-amt").value);
+    if (isNaN(amt) || amt < 10) return showToast("Minimum deposit is ₹10");
+    const url = `upi://pay?pa=${encodeURIComponent(upi)}&pn=RupiyaMint&am=${amt.toFixed(2)}&cu=INR&tn=${encodeURIComponent("RupiyaMint Wallet Deposit")}`;
+    window.location.href = url;
+  };
+
+  window.submitAddFunds = async () => {
+    const amt = parseFloat(document.getElementById("dep-amt").value);
+    const utr = (document.getElementById("dep-utr").value || "").trim();
+    if (isNaN(amt) || amt < 10) return showToast("Minimum Add Funds amount is ₹10.");
+    if (utr.length < 6) return showToast("Enter a valid UPI / PhonePe UTR Reference ID (min 6 chars).");
+    const btn = document.getElementById("dep-submit-btn");
+    btn.disabled = true; btn.textContent = "Submitting...";
+    try {
+      const coins = Math.round(amt * 100);
+      const txnId = genId("DEP");
+      await setDoc(doc(db, "transactions", txnId), {
+        txnId, uid: currentUser.uid,
+        userName: userProfile?.name || "",
+        uniqueUserId: userProfile?.uniqueUserId || "",
+        type: "CREDIT",
+        category: "ADD_FUNDS",
+        title: `Add Funds (UPI UTR: ${utr})`,
+        utrReference: utr,
+        coins,
+        amount: amt,
+        status: "PENDING",
+        createdAt: Timestamp.now()
+      });
+      closeModal();
+      showToast(`✅ Deposit ${txnId} submitted! Admin will verify & credit ₹${amt.toFixed(2)}.`);
+    } catch (e) {
+      btn.disabled = false; btn.textContent = "Submit Deposit";
+      showToast("Error: " + e.message);
+    }
+  };
+
   // ================= WITHDRAWAL =================
   window.submitWithdrawal = async () => {
     const amt = parseFloat(document.getElementById("wd-amt").value);
@@ -957,6 +1089,37 @@
     const msg = encodeURIComponent(`Join RupiyaMint to earn daily Coins & UPI rewards! Use my code ${code}: ${link}`);
     window.open(`https://wa.me/?text=${msg}`, "_blank");
   };
+
+  // ================= 4-GAME ARCADE ZONE =================
+  window.openGameZone = (gameKey) => {
+    showModal(`
+      <div class="row" style="margin-bottom:8px">
+        <b style="color:var(--navy);font-size:15px">🎮 RupiyaMint Game Zone</b>
+        <button class="btn btn-outline-dark" style="padding:4px 10px;font-size:12px" onclick="closeModal()">Close ✕</button>
+      </div>
+      <iframe src="games.html?game=${gameKey}" style="width:100%;height:530px;border:none;border-radius:14px;background:#08152B"></iframe>
+    `);
+  };
+
+  window.addEventListener("message", async (ev) => {
+    if (!ev.data || ev.data.type !== "GAME_WON" || !currentUser || !userProfile) return;
+    const { gameName, score } = ev.data;
+    const coins = (gameName === "Ludo Race" || gameName === "Carrom Striker") ? 100 : 50;
+    const inr = coins / 100;
+    const txnId = genId("GME"), today = todayKey();
+    await setDoc(doc(db, "transactions", txnId), {
+      txnId, uid: currentUser.uid, type: "CREDIT", category: "GAME_REWARD",
+      title: `${gameName} Win (+${coins} Coins)`, coins, amount: inr,
+      status: "COMPLETED", createdAt: Timestamp.now()
+    });
+    await updateDoc(doc(db, "users", currentUser.uid), {
+      coinBalance: increment(coins), walletBalance: increment(inr), totalEarnings: increment(inr),
+      todayEarnings: (userProfile.todayEarningsDate === today ? Number(userProfile.todayEarnings||0) : 0) + inr,
+      todayEarningsDate: today, updatedAt: Timestamp.now()
+    });
+    sfxCoin();
+    showToast(`🎮 ${gameName} Won! +${coins} Coins (₹${inr.toFixed(2)}) credited!`);
+  });
 </script>
 </body>
 </html>

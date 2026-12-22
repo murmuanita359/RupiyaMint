@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>RupiyaMint Pro Game Zone</title>
+<style>
+  :root {
+    --bg: #050D1E; --panel: #0D1B36; --panel2: #13254A;
+    --mint: #10B981; --mint2: #34D399; --gold: #F59E0B; --gold2: #FDE047;
+    --text: #F8FAFC; --muted: #94A3B8; --border: rgba(255,255,255,0.1);
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: radial-gradient(circle at 50% 0%, #112954 0%, #050D1E 65%);
+    color: var(--text); min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; padding: 10px 12px 18px;
+    overflow-x: hidden;
+  }
+  .header {
+    width: 100%; max-width: 420px; display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 10px;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 17px; letter-spacing: -0.3px; }
+  .brand span { color: var(--mint2); }
+  .hdr-right { display: flex; align-items: center; gap: 8px; }
+  .chip {
+    background: rgba(245,158,11,0.16); border: 1px solid rgba(253,224,71,0.4);
+    color: var(--gold2); padding: 4px 10px; border-radius: 99px; font-size: 12px; font-weight: 800;
+  }
+  .snd-btn {
+    width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--border);
+    background: var(--panel2); color: #fff; font-size: 15px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  .tabs {
+    width: 100%; max-width: 420px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+    margin-bottom: 10px; background: rgba(255,255,255,0.04); padding: 5px; border-radius: 16px;
+    border: 1px solid var(--border);
+  }
+  .tab {
+    background: transparent; border: none; color: var(--muted); border-radius: 12px;
+    padding: 8px 4px; font-size: 11px; font-weight: 800; cursor: pointer; transition: all .2s;
+  }
+  .tab.active {
+    background: linear-gradient(135deg, #10B981, #059669); color: #fff;
+    box-shadow: 0 4px 14px rgba(16,185,129,0.35);
+  }
+
+  .arena {
+    width: 100%; max-width: 420px; background: linear-gradient(180deg, #0E1F40 0%, #09152C 100%);
+    border: 1px solid rgba(255,255,255,0.12); border-radius: 22px; padding: 14px;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.45);
+    display: flex; flex-direction: column; align-items: center; gap: 10px; position: relative;
+  }
+  .hud {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    background: rgba(0,0,0,0.28); padding: 8px 12px; border-radius: 12px; font-size: 12.5px; font-weight: 700;
+  }
+  canvas {
+    border-radius: 16px; display: block; max-width: 100%; touch-action: none;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.5);
+  }
+  .status { font-size: 12.5px; color: var(--gold2); font-weight: 700; text-align: center; min-height: 18px; }
+  .btn {
+    border: none; border-radius: 13px; padding: 11px 18px; font-weight: 800; font-size: 13.5px;
+    cursor: pointer; color: #fff; transition: transform .12s;
+  }
+  .btn:active { transform: scale(0.95); }
+  .btn-mint { background: linear-gradient(135deg, #10B981, #059669); box-shadow: 0 6px 16px rgba(16,185,129,0.3); }
+  .btn-gold { background: linear-gradient(135deg, #F59E0B, #D97706); box-shadow: 0 6px 16px rgba(245,158,11,0.3); }
+  .btn-navy { background: #1E3A8A; border: 1px solid rgba(255,255,255,0.15); }
+
+  /* D-pad */
+  .dpad { display: grid; grid-template-columns: repeat(3, 54px); gap: 6px; }
+  .dpad button {
+    height: 44px; border-radius: 12px; border: 1px solid rgba(52,211,153,0.25);
+    background: linear-gradient(180deg, #173363, #0F2347); color: #fff; font-size: 17px; font-weight: 900;
+  }
+  .dpad button:active { background: var(--mint); }
+
+  /* 3D Flip Memory Cards */
+  .pgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; width: 100%; max-width: 330px; perspective: 800px; }
+  .pcard {
+    aspect-ratio: 1; position: relative; transform-style: preserve-3d; transition: transform 0.38s cubic-bezier(.4,.2,.2,1);
+    cursor: pointer;
+  }
+  .pcard.flipped, .pcard.done { transform: rotateY(180deg); }
+  .pface {
+    position: absolute; inset: 0; border-radius: 14px; backface-visibility: hidden;
+    display: flex; align-items: center; justify-content: center; font-weight: 900;
+  }
+  .pback {
+    background: linear-gradient(135deg, #1A3A73, #0A1B3B); border: 2px solid rgba(245,158,11,0.45);
+    color: var(--gold2); font-size: 20px; box-shadow: inset 0 0 12px rgba(245,158,11,0.15);
+  }
+  .pfront {
+    transform: rotateY(180deg); font-size: 28px;
+    background: linear-gradient(135deg, #10B981, #047857); border: 2px solid #A7F3D0;
+  }
+  .pcard.done .pfront { box-shadow: 0 0 16px rgba(52,211,153,0.65); }
+
+  /* Carrom Striker Slider */
+  .slider-wrap {
+    width: 100%; max-width: 310px; background: rgba(0,0,0,0.3); padding: 8px 14px; border-radius: 14px;
+    border: 1px solid rgba(245,158,11,0.3);
+  }
+  .slider-wrap label { display: block; font-size: 11px; color: var(--gold2); font-weight: 700; margin-bottom: 4px; text-align: center; }
+  input[type=range] { width: 100%; accent-color: #F59E0B; cursor: pointer; }
+
+  /* Ludo Dice Box */
+  .dice-box {
+    width: 58px; height: 58px; border-radius: 14px; background: linear-gradient(135deg, #fff, #E2E8F0);
+    color: #0B1E3D; font-size: 38px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.4); border: 2px solid var(--gold);
+    transition: transform .15s;
+  }
+  .dice-box.roll { transform: rotate(25deg) scale(1.12); }
+
+  /* Victory Overlay */
+  .win-overlay {
+    position: absolute; inset: 0; border-radius: 22px; background: rgba(5,13,30,0.9);
+    backdrop-filter: blur(6px); display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 10px; z-index: 20; padding: 20px; text-align: center;
+  }
+  .win-badge {
+    width: 72px; height: 72px; border-radius: 50%; background: linear-gradient(135deg, #F59E0B, #FDE047);
+    color: #0B1E3D; font-size: 36px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 30px rgba(245,158,11,0.6);
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">🎮 Rupiya<span>Mint</span> Arcade</div>
+    <div class="hdr-right">
+      <div class="chip" id="session-coins">🪙 +0 Won</div>
+      <button class="snd-btn" id="snd-toggle" onclick="toggleSound()">🔊</button>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" data-g="snake" onclick="loadGame('snake')">🐍 Snake</button>
+    <button class="tab" data-g="puzzle" onclick="loadGame('puzzle')">🧩 Puzzle</button>
+    <button class="tab" data-g="ludo" onclick="loadGame('ludo')">🎲 Ludo</button>
+    <button class="tab" data-g="carrom" onclick="loadGame('carrom')">🎯 Carrom</button>
+  </div>
+
+  <!-- 1. NEON SNAKE PRO -->
+  <div id="g-snake" class="arena">
+    <div class="hud"><span>🪙 Coins: <b id="sn-score" style="color:#FDE047">0</b> / 5</span><span style="color:#34D399">Win +50 Coins</span></div>
+    <canvas id="sn-cv" width="315" height="315"></canvas>
+    <div class="status" id="sn-msg">Swipe or use arrows — eat 5 gold coins!</div>
+    <div class="dpad">
+      <div></div><button onclick="snDir(0,-1)">▲</button><div></div>
+      <button onclick="snDir(-1,0)">◀</button><button onclick="snStart()" style="background:#059669">↻</button><button onclick="snDir(1,0)">▶</button>
+      <div></div><button onclick="snDir(0,1)">▼</button><div></div>
+    </div>
+    <div id="win-snake" class="win-overlay hidden"></div>
+  </div>
+
+  <!-- 2. ROYAL MEMORY PUZZLE PRO -->
+  <div id="g-puzzle" class="arena hidden">
+    <div class="hud"><span>Matched: <b id="pz-match" style="color:#34D399">0</b>/6</span><span>Moves: <b id="pz-moves">0</b></span><span style="color:#FDE047">+50c</span></div>
+    <div class="pgrid" id="pz-grid"></div>
+    <div class="status" id="pz-msg">Flip cards &amp; match all 6 pairs!</div>
+    <button class="btn btn-navy" onclick="pzInit()">↻ New Shuffle</button>
+    <div id="win-puzzle" class="win-overlay hidden"></div>
+  </div>
+
+  <!-- 3. ROYAL LUDO SPRINT PRO -->
+  <div id="g-ludo" class="arena hidden">
+    <div class="hud"><span>🟢 You: <b id="ld-you">0</b>/24</span><span>🔴 Bot: <b id="ld-bot">0</b>/24</span><span style="color:#FDE047">+100c</span></div>
+    <canvas id="ld-cv" width="315" height="315"></canvas>
+    <div class="status" id="ld-msg">Roll 6 for bonus turn! Reach Crown first!</div>
+    <div style="display:flex;gap:14px;align-items:center">
+      <div class="dice-box" id="ld-dice">🎲</div>
+      <button class="btn btn-gold" id="ld-roll" onclick="ldRoll()">Roll Dice</button>
+      <button class="btn btn-navy" onclick="ldInit()">↻</button>
+    </div>
+    <div id="win-ludo" class="win-overlay hidden"></div>
+  </div>
+
+  <!-- 4. PRO CARROM BOARD -->
+  <div id="g-carrom" class="arena hidden">
+    <div class="hud"><span>Pocketed: <b id="cr-score" style="color:#34D399">0</b>/3</span><span>Shots: <b id="cr-shots" style="color:#FDE047">7</b></span><span style="color:#FDE047">+100c</span></div>
+    <canvas id="cr-cv" width="315" height="315"></canvas>
+    <div class="slider-wrap">
+      <label>◀ Slide Striker Position ▶</label>
+      <input type="range" id="cr-slider" min="64" max="251" value="157" oninput="crSlide(this.value)" />
+    </div>
+    <div class="status" id="cr-msg">Slide striker, then pull back on board &amp; release!</div>
+    <button class="btn btn-navy" onclick="crInit()">↻ Reset Board</button>
+    <div id="win-carrom" class="win-overlay hidden"></div>
+  </div>
+
+<script>
+// ================= AUDIO & REWARD ENGINE =================
+const AC = window.AudioContext || window.webkitAudioContext;
+let ac = null, soundOn = true, sessionCoins = 0;
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('snd-toggle').textContent = soundOn ? '🔊' : '🔇';
+}
+function tone(f, d=0.08, t='sine', v=0.14, delay=0) {
+  if (!soundOn) return;
+  try {
+    if (!ac) ac = new AC();
+    if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain();
+    const st = ac.currentTime + delay;
+    o.type = t; o.frequency.setValueAtTime(f, st);
+    g.gain.setValueAtTime(v, st); g.gain.exponentialRampToValueAtTime(0.001, st + d);
+    o.connect(g); g.connect(ac.destination); o.start(st); o.stop(st + d);
+  } catch {}
+}
+function sfxWin() {
+  tone(523,0.12,'triangle',0.16,0); tone(659,0.12,'triangle',0.16,0.08);
+  tone(784,0.14,'triangle',0.18,0.16); tone(1046,0.28,'sine',0.2,0.24);
+  tone(1318,0.32,'sine',0.16,0.34);
+}
+
+let activeGame = 'snake', gameStartTs = Date.now(), roundClaimed = false;
+function triggerVictory(gameKey, gameName, coins, score) {
+  if (roundClaimed) return;
+  roundClaimed = true;
+  sessionCoins += coins;
+  document.getElementById('session-coins').textContent = `🪙 +${sessionCoins} Won`;
+  sfxWin();
+  const dur = Math.max(5, Math.round((Date.now() - gameStartTs) / 1000));
+  try {
+    if (window.RupiyaMintBridge && window.RupiyaMintBridge.onGameWon) {
+      window.RupiyaMintBridge.onGameWon(gameName, score, dur);
+    } else if (window.parent && window.parent !== window) {
+      window.parent.postMessage({ type: 'GAME_WON', gameName, score, durationSeconds: dur }, '*');
+    }
+  } catch {}
+  const ov = document.getElementById('win-' + gameKey);
+  ov.innerHTML = `
+    <div class="win-badge">🏆</div>
+    <div style="font-size:22px;font-weight:900;color:#fff">${gameName} Victory!</div>
+    <div style="font-size:28px;font-weight:900;color:#34D399">+${coins} Coins</div>
+    <div style="font-size:12.5px;color:#CBD5E1">₹${(coins/100).toFixed(2)} credited to your RupiyaMint Wallet</div>
+    <button class="btn btn-gold" style="margin-top:8px" onclick="loadGame('${gameKey}')">▶ Play Again</button>
+  `;
+  ov.classList.remove('hidden');
+}
+
+function loadGame(name) {
+  activeGame = name; roundClaimed = false; gameStartTs = Date.now();
+  ['snake','puzzle','ludo','carrom'].forEach(g => {
+    document.getElementById('g-' + g).classList.toggle('hidden', g !== name);
+    document.getElementById('win-' + g).classList.add('hidden');
+  });
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.g === name));
+  if (name === 'snake') snStart();
+  if (name === 'puzzle') pzInit();
+  if (name === 'ludo') ldInit();
+  if (name === 'carrom') crInit();
+}
+
+// ================= 1. NEON SNAKE PRO =================
+let snTimer = null, snBody = [], snFood = {x:10,y:7}, snDx = 1, snDy = 0, snScore = 0, snParts = [], snPulse = 0;
+function snDir(x, y) { if (snDx === -x && snDy === -y) return; snDx = x; snDy = y; }
+function snStart() {
+  clearInterval(snTimer); roundClaimed = false; gameStartTs = Date.now();
+  document.getElementById('win-snake').classList.add('hidden');
+  snBody = [{x:7,y:7},{x:6,y:7},{x:5,y:7}]; snDx = 1; snDy = 0; snScore = 0; snParts = [];
+  snFood = {x:11, y:7};
+  document.getElementById('sn-score').textContent = '0';
+  document.getElementById('sn-msg').textContent = 'Swipe or tap arrows — eat 5 gold coins!';
+  snDraw();
+  snTimer = setInterval(snStep, 145);
+}
+function snStep() {
+  if (activeGame !== 'snake') { clearInterval(snTimer); return; }
+  snPulse += 0.35;
+  const head = { x: (snBody[0].x + snDx + 15) % 15, y: (snBody[0].y + snDy + 15) % 15 };
+  if (snBody.some(s => s.x === head.x && s.y === head.y)) {
+    clearInterval(snTimer); tone(190, 0.25, 'sawtooth', 0.14);
+    document.getElementById('sn-msg').textContent = 'Crashed! Tap ↻ to play again.';
+    return;
+  }
+  snBody.unshift(head);
+  if (head.x === snFood.x && head.y === snFood.y) {
+    snScore++; tone(880, 0.08, 'sine', 0.15); tone(1175, 0.1, 'sine', 0.12, 0.05);
+    document.getElementById('sn-score').textContent = snScore;
+    for (let k=0;k<12;k++) snParts.push({x:snFood.x*21+10,y:snFood.y*21+10,vx:(Math.random()-0.5)*7,vy:(Math.random()-0.5)*7,life:1});
+    do { snFood = {x:Math.floor(Math.random()*15), y:Math.floor(Math.random()*15)}; }
+    while (snBody.some(s => s.x === snFood.x && s.y === snFood.y));
+    if (snScore >= 5) { clearInterval(snTimer); triggerVictory('snake', 'Neon Snake', 50, snScore*10); }
+  } else snBody.pop();
+  snDraw();
+}
+function snDraw() {
+  const cv = document.getElementById('sn-cv'), ctx = cv.getContext('2d');
+  ctx.fillStyle = '#040B1A'; ctx.fillRect(0,0,315,315);
+  ctx.strokeStyle = 'rgba(52,211,153,0.06)';
+  for (let i=0;i<=15;i++){ ctx.beginPath(); ctx.moveTo(i*21,0); ctx.lineTo(i*21,315); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0,i*21); ctx.lineTo(315,i*21); ctx.stroke(); }
+  // Glowing gold coin
+  const pr = 8.5 + Math.sin(snPulse)*1.5;
+  ctx.save(); ctx.shadowColor = '#F59E0B'; ctx.shadowBlur = 14;
+  ctx.fillStyle = '#F59E0B'; ctx.beginPath(); ctx.arc(snFood.x*21+10.5, snFood.y*21+10.5, pr, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = '#FFFBEB'; ctx.font = 'bold 12px sans-serif'; ctx.textAlign = 'center';
+  ctx.fillText('₹', snFood.x*21+10.5, snFood.y*21+14.5);
+  // Neon snake with rounded body & eyes
+  snBody.forEach((s, i) => {
+    const cx = s.x*21+10.5, cy = s.y*21+10.5;
+    ctx.save();
+    if (i === 0) { ctx.shadowColor = '#34D399'; ctx.shadowBlur = 12; }
+    ctx.fillStyle = i === 0 ? '#34D399' : (i % 2 === 0 ? '#10B981' : '#059669');
+    ctx.beginPath(); ctx.arc(cx, cy, i === 0 ? 9.5 : 8.2, 0, Math.PI*2); ctx.fill();
+    ctx.restore();
+    if (i === 0) {
+      ctx.fillStyle = '#040B1A';
+      ctx.beginPath(); ctx.arc(cx + snDx*3 - snDy*3, cy + snDy*3 + snDx*3, 2, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(cx + snDx*3 + snDy*3, cy + snDy*3 - snDx*3, 2, 0, Math.PI*2); ctx.fill();
+    }
+  });
+  // Spark particles
+  snParts.forEach(p => {
+    p.x += p.vx; p.y += p.vy; p.life -= 0.14;
+    if (p.life > 0) { ctx.fillStyle = `rgba(253,224,71,${p.life})`; ctx.beginPath(); ctx.arc(p.x,p.y,3,0,Math.PI*2); ctx.fill(); }
+  });
+  snParts = snParts.filter(p => p.life > 0);
+}
+let snTouch = null;
+document.getElementById('sn-cv').addEventListener('pointerdown', e => snTouch = [e.clientX, e.clientY]);
+document.getElementById('sn-cv').addEventListener('pointerup', e => {
+  if (!snTouch) return;
+  const dx = e.clientX - snTouch[0], dy = e.clientY - snTouch[1];
+  if (Math.hypot(dx, dy) > 16) { if (Math.abs(dx) > Math.abs(dy)) snDir(dx > 0 ? 1 : -1, 0); else snDir(0, dy > 0 ? 1 : -1); }
+  snTouch = null;
+});
+
+// ================= 2. ROYAL MEMORY PUZZLE PRO =================
+let pzCards = [], pzOpen = [], pzMatched = 0, pzMoves = 0, pzLock = false;
+function pzInit() {
+  roundClaimed = false; gameStartTs = Date.now();
+  document.getElementById('win-puzzle').classList.add('hidden');
+  const icons = ['🪙','💎','👑','🔥','🎯','⚡'];
+  pzCards = [...icons, ...icons].sort(() => Math.random() - 0.5).map((ic, idx) => ({ id: idx, ic, open: false, done: false }));
+  pzOpen = []; pzMatched = 0; pzMoves = 0; pzLock = false;
+  document.getElementById('pz-match').textContent = '0';
+  document.getElementById('pz-moves').textContent = '0';
+  document.getElementById('pz-msg').textContent = 'Flip cards & match all 6 pairs!';
+  pzRender();
+}
+function pzRender() {
+  document.getElementById('pz-grid').innerHTML = pzCards.map((c, i) => `
+    <div class="pcard ${c.open?'flipped':''} ${c.done?'done':''}" onclick="pzFlip(${i})">
+      <div class="pface pback">₹</div>
+      <div class="pface pfront">${c.ic}</div>
+    </div>
+  `).join('');
+}
+function pzFlip(i) {
+  if (pzLock || pzCards[i].open || pzCards[i].done) return;
+  pzCards[i].open = true; tone(600, 0.05, 'triangle', 0.12); pzOpen.push(i); pzRender();
+  if (pzOpen.length === 2) {
+    pzMoves++; document.getElementById('pz-moves').textContent = pzMoves;
+    pzLock = true;
+    const [a, b] = pzOpen;
+    if (pzCards[a].ic === pzCards[b].ic) {
+      pzCards[a].done = pzCards[b].done = true; pzMatched++;
+      tone(880, 0.09); tone(1175, 0.12, 'sine', 0.12, 0.06);
+      document.getElementById('pz-match').textContent = pzMatched;
+      document.getElementById('pz-msg').textContent = `Nice Match! (${pzMatched}/6)`;
+      pzOpen = []; pzLock = false; pzRender();
+      if (pzMatched === 6) setTimeout(() => triggerVictory('puzzle', 'Brain Puzzle', 50, Math.max(30, 100 - pzMoves*3)), 320);
+    } else {
+      setTimeout(() => { pzCards[a].open = pzCards[b].open = false; pzOpen = []; pzLock = false; pzRender(); }, 580);
+    }
+  }
+}
+
+// ================= 3. ROYAL LUDO SPRINT PRO (CLASSIC BOARD CANVAS) =================
+const DICE_GLYPHS = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+// 25-step colorful perimeter + home spiral path on 7x7 Ludo board
+const LUDO_PATH = [
+  [0,3],[1,3],[2,3],[2,2],[2,1],[2,0],[3,0],[4,0],[4,1],[4,2],
+  [5,2],[6,2],[6,3],[6,4],[5,4],[4,4],[4,5],[4,6],[3,6],[2,6],
+  [2,5],[2,4],[1,4],[3,4],[3,3]
+];
+const SAFE_IDX = new Set([0, 6, 12, 18, 24]);
+let ldYou = 0, ldBot = 0, ldBusy = false;
+function ldInit() {
+  roundClaimed = false; gameStartTs = Date.now();
+  document.getElementById('win-ludo').classList.add('hidden');
+  ldYou = 0; ldBot = 0; ldBusy = false;
+  document.getElementById('ld-roll').disabled = false;
+  document.getElementById('ld-dice').textContent = '🎲';
+  document.getElementById('ld-msg').textContent = 'Roll 6 for bonus turn! Reach center 🏆 first!';
+  ldDraw();
+}
+function ldDraw() {
+  document.getElementById('ld-you').textContent = ldYou;
+  document.getElementById('ld-bot').textContent = ldBot;
+  const cv = document.getElementById('ld-cv'), ctx = cv.getContext('2d');
+  const S = 45;
+  ctx.fillStyle = '#F8FAFC'; ctx.fillRect(0,0,315,315);
+  // 4 Classic Colored Home Quadrants
+  const quads = [
+    [0,0,'#10B981'], [5,0,'#F59E0B'], [0,5,'#3B82F6'], [5,5,'#EF4444']
+  ];
+  quads.forEach(([qx,qy,col]) => {
+    ctx.fillStyle = col; ctx.fillRect(qx*S, qy*S, S*2, S*2);
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(qx*S+10, qy*S+10, S*2-20, S*2-20, 12); ctx.fill();
+  });
+  // Draw Path Cells
+  LUDO_PATH.forEach(([cx,cy], idx) => {
+    const x = cx*S, y = cy*S;
+    ctx.fillStyle = idx === 24 ? '#F59E0B' : (SAFE_IDX.has(idx) ? '#DBEAFE' : '#FFFFFF');
+    ctx.fillRect(x, y, S, S);
+    ctx.strokeStyle = '#CBD5E1'; ctx.lineWidth = 1.5; ctx.strokeRect(x, y, S, S);
+    ctx.fillStyle = idx === 24 ? '#fff' : '#64748B';
+    ctx.font = idx === 24 ? '22px sans-serif' : 'bold 11px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(idx === 24 ? '🏆' : (SAFE_IDX.has(idx) ? '★' : (idx+1)), x + S/2, y + S/2 + (idx===24?8:4));
+  });
+  // Draw Pawns (Green = You, Red = Bot)
+  function drawPawn(idx, color, offX) {
+    const [cx, cy] = LUDO_PATH[Math.min(24, idx)];
+    const px = cx*S + S/2 + offX, py = cy*S + S/2;
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 6;
+    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(px, py, 13, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.restore();
+  }
+  const same = ldYou === ldBot;
+  drawPawn(ldBot, '#DC2626', same ? 7 : 0);
+  drawPawn(ldYou, '#059669', same ? -7 : 0);
+}
+function ldRoll() {
+  if (ldBusy || roundClaimed) return;
+  ldBusy = true;
+  const btn = document.getElementById('ld-roll'), box = document.getElementById('ld-dice');
+  btn.disabled = true; box.classList.add('roll');
+  let ticks = 0;
+  const spin = setInterval(() => {
+    box.textContent = DICE_GLYPHS[Math.floor(Math.random()*6)];
+    tone(500 + ticks*60, 0.03, 'triangle', 0.08);
+    if (++ticks >= 7) {
+      clearInterval(spin); box.classList.remove('roll');
+      const d = 1 + Math.floor(Math.random()*6);
+      box.textContent = DICE_GLYPHS[d-1];
+      ldMovePlayer(d);
+    }
+  }, 60);
+}
+function ldMovePlayer(d) {
+  let steps = (ldYou + d <= 24) ? d : 0;
+  const hop = setInterval(() => {
+    if (steps <= 0) {
+      clearInterval(hop);
+      if (ldYou === ldBot && !SAFE_IDX.has(ldYou)) {
+        ldBot = 0; tone(950, 0.14); document.getElementById('ld-msg').textContent = `💥 You rolled ${d} & CAPTURED Bot!`;
+      } else {
+        document.getElementById('ld-msg').textContent = d === 6 ? `🔥 Rolled 6! Bonus roll!` : `You rolled ${d}!`;
+      }
+      ldDraw();
+      if (ldYou >= 24) { triggerVictory('ludo', 'Ludo Race', 100, 100); return; }
+      if (d === 6) { ldBusy = false; document.getElementById('ld-roll').disabled = false; return; }
+      setTimeout(ldBotTurn, 420);
+      return;
+    }
+    ldYou++; steps--; tone(720, 0.04); ldDraw();
+  }, 120);
+}
+function ldBotTurn() {
+  const bd = 1 + Math.floor(Math.random()*5);
+  let steps = (ldBot + bd <= 24) ? bd : 0;
+  const hop = setInterval(() => {
+    if (steps <= 0) {
+      clearInterval(hop);
+      if (ldBot === ldYou && !SAFE_IDX.has(ldBot)) { ldYou = 0; document.getElementById('ld-msg').textContent = `Bot rolled ${bd} & captured you!`; }
+      else document.getElementById('ld-msg').textContent = `Bot rolled ${bd}. Your turn!`;
+      ldDraw();
+      if (ldBot >= 24) {
+        document.getElementById('ld-msg').textContent = 'Bot reached 🏆 first! Tap ↻ to rematch.';
+      } else { ldBusy = false; document.getElementById('ld-roll').disabled = false; }
+      return;
+    }
+    ldBot++; steps--; tone(380, 0.04); ldDraw();
+  }, 110);
+}
+
+// ================= 4. PRO CARROM BOARD (ROSEWOOD + SLIDER + PHYSICS) =================
+let crBalls = [], crStriker = null, crDrag = null, crScore = 0, crShots = 7, crRaf = null, crMoving = false;
+const CR_POCKETS = [{x:24,y:24},{x:291,y:24},{x:24,y:291},{x:291,y:291}];
+function crInit() {
+  cancelAnimationFrame(crRaf); roundClaimed = false; gameStartTs = Date.now();
+  document.getElementById('win-carrom').classList.add('hidden');
+  crScore = 0; crShots = 7; crMoving = false; crDrag = null;
+  crBalls = [
+    {x:157.5,y:140,vx:0,vy:0,r:10,c:'#DC2626',rim:'#FCA5A5',alive:true}, // Red Queen
+    {x:135,y:126,vx:0,vy:0,r:10,c:'#FEF9C3',rim:'#B45309',alive:true},
+    {x:180,y:126,vx:0,vy:0,r:10,c:'#1E293B',rim:'#94A3B8',alive:true},
+    {x:135,y:154,vx:0,vy:0,r:10,c:'#1E293B',rim:'#94A3B8',alive:true},
+    {x:180,y:154,vx:0,vy:0,r:10,c:'#FEF9C3',rim:'#B45309',alive:true},
+    {x:157.5,y:113,vx:0,vy:0,r:10,c:'#FEF9C3',rim:'#B45309',alive:true},
+    {x:157.5,y:167,vx:0,vy:0,r:10,c:'#1E293B',rim:'#94A3B8',alive:true},
+  ];
+  document.getElementById('cr-slider').value = 157;
+  crResetStriker(157);
+  document.getElementById('cr-score').textContent = '0';
+  document.getElementById('cr-shots').textContent = '7';
+  document.getElementById('cr-msg').textContent = 'Slide striker, then pull back on board & release!';
+  crLoop();
+}
+function crResetStriker(xVal) {
+  const sx = xVal !== undefined ? Number(xVal) : Number(document.getElementById('cr-slider').value || 157);
+  crStriker = {x:sx, y:256, vx:0, vy:0, r:13, c:'#F59E0B', rim:'#FEF3C7', alive:true};
+}
+function crSlide(val) { if (!crMoving && crStriker) crStriker.x = Number(val); }
+function crLoop() {
+  if (activeGame !== 'carrom') return;
+  const all = [crStriker, ...crBalls.filter(b => b.alive)];
+  let anyMove = false;
+  all.forEach(b => {
+    b.x += b.vx; b.y += b.vy; b.vx *= 0.974; b.vy *= 0.974;
+    if (Math.abs(b.vx) < 0.08) b.vx = 0; if (Math.abs(b.vy) < 0.08) b.vy = 0;
+    if (b.vx !== 0 || b.vy !== 0) anyMove = true;
+    if (b.x < b.r+14) { b.x = b.r+14; b.vx = Math.abs(b.vx)*0.84; tone(260,0.03,'square',0.06); }
+    if (b.x > 301-b.r) { b.x = 301-b.r; b.vx = -Math.abs(b.vx)*0.84; tone(260,0.03,'square',0.06); }
+    if (b.y < b.r+14) { b.y = b.r+14; b.vy = Math.abs(b.vy)*0.84; tone(260,0.03,'square',0.06); }
+    if (b.y > 301-b.r) { b.y = 301-b.r; b.vy = -Math.abs(b.vy)*0.84; tone(260,0.03,'square',0.06); }
+  });
+  for (let i=0;i<all.length;i++) {
+    for (let j=i+1;j<all.length;j++) {
+      const a = all[i], b = all[j];
+      const dx = b.x-a.x, dy = b.y-a.y, dist = Math.hypot(dx, dy), minD = a.r+b.r;
+      if (dist > 0 && dist < minD) {
+        const nx = dx/dist, ny = dy/dist, ov = (minD-dist)/2;
+        a.x -= nx*ov; a.y -= ny*ov; b.x += nx*ov; b.y += ny*ov;
+        const dot = (a.vx-b.vx)*nx + (a.vy-b.vy)*ny;
+        if (dot > 0) { a.vx -= dot*nx*0.92; a.vy -= dot*ny*0.92; b.vx += dot*nx*0.92; b.vy += dot*ny*0.92; tone(540,0.03,'triangle',0.09); }
+      }
+    }
+  }
+  crBalls.forEach(b => {
+    if (!b.alive) return;
+    if (CR_POCKETS.some(p => Math.hypot(b.x-p.x, b.y-p.y) < 20)) {
+      b.alive = false; crScore++; tone(920,0.1); tone(1220,0.12,'sine',0.1,0.05);
+      document.getElementById('cr-score').textContent = crScore;
+      if (crScore >= 3) triggerVictory('carrom', 'Carrom Striker', 100, crScore*35);
+    }
+  });
+  if (crMoving && !anyMove) {
+    crMoving = false; crResetStriker();
+    if (crShots <= 0 && crScore < 3) document.getElementById('cr-msg').textContent = 'No shots left! Tap ↻ Reset Board.';
+  }
+  crDraw();
+  crRaf = requestAnimationFrame(crLoop);
+}
+function crDraw() {
+  const cv = document.getElementById('cr-cv'), ctx = cv.getContext('2d');
+  // Rosewood frame
+  const fg = ctx.createLinearGradient(0,0,315,315);
+  fg.addColorStop(0,'#451A03'); fg.addColorStop(0.5,'#78350F'); fg.addColorStop(1,'#451A03');
+  ctx.fillStyle = fg; ctx.fillRect(0,0,315,315);
+  // Warm cream maple board
+  const bg = ctx.createRadialGradient(157,157,20,157,157,180);
+  bg.addColorStop(0,'#FFFBEB'); bg.addColorStop(1,'#FDE68A');
+  ctx.fillStyle = bg; ctx.fillRect(14,14,287,287);
+  // Decorative Carrom Markings
+  ctx.strokeStyle = 'rgba(180,83,9,0.45)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.arc(157.5,140,46,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(157.5,140,14,0,Math.PI*2); ctx.stroke();
+  // Diagonal corner arrows
+  [[36,36,88,88],[279,36,227,88],[36,279,88,227],[279,279,227,227]].forEach(([x1,y1,x2,y2]) => {
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  });
+  // Striker baseline with red end circles
+  ctx.strokeStyle = '#92400E'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(64,248); ctx.lineTo(251,248); ctx.moveTo(64,264); ctx.lineTo(251,264); ctx.stroke();
+  [64,251].forEach(bx => { ctx.fillStyle = '#DC2626'; ctx.beginPath(); ctx.arc(bx,256,8,0,Math.PI*2); ctx.fill(); });
+  // Pockets
+  CR_POCKETS.forEach(p => {
+    ctx.fillStyle = '#090D16'; ctx.beginPath(); ctx.arc(p.x,p.y,16,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#B45309'; ctx.lineWidth = 2; ctx.stroke();
+  });
+  // Power Ring & Aim Guide
+  if (crDrag) {
+    const dx = crStriker.x - crDrag.x, dy = crStriker.y - crDrag.y;
+    const pwr = Math.min(70, Math.hypot(dx, dy));
+    ctx.strokeStyle = 'rgba(16,185,129,0.5)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(crStriker.x, crStriker.y, 16 + pwr*0.5, 0, Math.PI*2); ctx.stroke();
+    ctx.strokeStyle = '#059669'; ctx.lineWidth = 3; ctx.setLineDash([6,5]);
+    ctx.beginPath(); ctx.moveTo(crStriker.x, crStriker.y); ctx.lineTo(crStriker.x + dx*1.6, crStriker.y + dy*1.6); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  // Coins & Striker with 3D sheen
+  [...crBalls.filter(b => b.alive), crStriker].forEach(b => {
+    ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.35)'; ctx.shadowBlur = 5;
+    ctx.fillStyle = b.c; ctx.beginPath(); ctx.arc(b.x,b.y,b.r,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle = b.rim; ctx.lineWidth = 2.2; ctx.stroke();
+    ctx.restore();
+  });
+}
+const crCv = document.getElementById('cr-cv');
+function crPos(e) { const r = crCv.getBoundingClientRect(); return {x:(e.clientX-r.left)*(315/r.width), y:(e.clientY-r.top)*(315/r.height)}; }
+crCv.addEventListener('pointerdown', e => { if (!crMoving && crShots > 0 && crScore < 3) crDrag = crPos(e); });
+crCv.addEventListener('pointermove', e => { if (crDrag) crDrag = crPos(e); });
+window.addEventListener('pointerup', () => {
+  if (!crDrag) return;
+  const dx = crStriker.x - crDrag.x, dy = crStriker.y - crDrag.y;
+  const mag = Math.min(19, Math.hypot(dx, dy)*0.23);
+  if (mag > 1.8) {
+    const ang = Math.atan2(dy, dx);
+    crStriker.vx = Math.cos(ang)*mag; crStriker.vy = Math.sin(ang)*mag;
+    crMoving = true; crShots--; document.getElementById('cr-shots').textContent = crShots;
+    tone(680, 0.05, 'triangle', 0.14);
+  }
+  crDrag = null;
+});
+
+const qp = new URLSearchParams(location.search).get('game');
+loadGame(['snake','puzzle','ludo','carrom'].includes(qp) ? qp : 'snake');
+</script>
+</body>
+</html>
