@@ -463,6 +463,9 @@
           <div style="font-size:22px">🎯</div><b>Carrom Board</b><div style="font-size:11px;opacity:.9">Win +100 Coins</div>
         </button>
       </div>
+      <button class="card" style="text-align:left;background:linear-gradient(135deg,#064E3B,#059669);color:#fff;border:none;width:100%" onclick="openGameZone('teenpatti')">
+        <div style="font-size:22px">🃏</div><b>Royal Teen Patti (Live + Chat)</b><div style="font-size:11px;opacity:.9">Live Dealer & User vs User Chat — Win +100 Coins</div>
+      </button>
       <div id="tasks-list" style="display:flex;flex-direction:column;gap:10px">Loading tasks...</div>
     </div>
 
@@ -1097,14 +1100,14 @@
         <b style="color:var(--navy);font-size:15px">🎮 RupiyaMint Game Zone</b>
         <button class="btn btn-outline-dark" style="padding:4px 10px;font-size:12px" onclick="closeModal()">Close ✕</button>
       </div>
-      <iframe src="games.html?game=${gameKey}" style="width:100%;height:530px;border:none;border-radius:14px;background:#08152B"></iframe>
+      <iframe src="games.html?game=${gameKey}&player=${encodeURIComponent(userProfile?.name || 'Player')}" style="width:100%;height:640px;border:none;border-radius:14px;background:#08152B"></iframe>
     `);
   };
 
   window.addEventListener("message", async (ev) => {
     if (!ev.data || ev.data.type !== "GAME_WON" || !currentUser || !userProfile) return;
     const { gameName, score } = ev.data;
-    const coins = (gameName === "Ludo Race" || gameName === "Carrom Striker") ? 100 : 50;
+    const coins = (["Ludo Race", "Classic Ludo Pro", "Carrom Striker", "Pro Carrom", "Teen Patti"].includes(gameName)) ? 100 : 50;
     const inr = coins / 100;
     const txnId = genId("GME"), today = todayKey();
     await setDoc(doc(db, "transactions", txnId), {
@@ -1120,6 +1123,19 @@
     sfxCoin();
     showToast(`🎮 ${gameName} Won! +${coins} Coins (₹${inr.toFixed(2)}) credited!`);
   });
+</script>
+
+<div id="rm-offline-overlay" style="display:none;position:fixed;inset:0;z-index:99999;background:rgba(5,13,30,0.97);align-items:center;justify-content:center;padding:24px;text-align:center;">
+  <div style="background:#0D1B36;border:1px solid rgba(248,113,113,0.45);border-radius:22px;padding:28px 22px;max-width:340px;width:100%;color:#F8FAFC;font-family:sans-serif;box-shadow:0 20px 50px rgba(0,0,0,0.6);">
+    <div style="font-size:44px;margin-bottom:10px;">📡</div>
+    <h2 style="margin:0 0 8px;font-size:20px;">No Internet Connection</h2>
+    <p style="margin:0 0 18px;font-size:13.5px;color:#94A3B8;line-height:1.5;">RupiyaMint bina internet ke nahi chalta. Aage badhne ke liye apna Mobile Data ya Wi-Fi ON karein.</p>
+    <button onclick="rmCheckNet()" style="width:100%;padding:12px;border:none;border-radius:12px;background:#10B981;color:#fff;font-weight:800;font-size:14px;cursor:pointer;">Retry Connection</button>
+  </div>
+</div>
+<script>
+function rmCheckNet(){var el=document.getElementById('rm-offline-overlay');if(el)el.style.display=navigator.onLine?'none':'flex';}
+window.addEventListener('online',rmCheckNet);window.addEventListener('offline',rmCheckNet);rmCheckNet();
 </script>
 </body>
 </html>
