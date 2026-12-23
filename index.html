@@ -250,7 +250,7 @@
   <section class="hero">
     <div class="hero-inner">
       <div>
-        <div class="pill">✨ 🎁 ₹10 Signup Bonus • ₹50 Refer Bonus • 4 Live Games</div>
+        <div class="pill">✨ 🎁 ₹5 Signup Bonus • ₹5 Refer Bonus • 5 Live Games</div>
         <h1>Earn Daily Coins &amp; Withdraw via <span>PhonePe / UPI</span></h1>
         <p>Complete genuine quizzes, surveys, daily check-ins, live spin wheel, and real metallic scratch cards. Track every Coin transparently and withdraw directly to your UPI ID.</p>
         <div class="hero-cta">
@@ -260,7 +260,7 @@
         <div class="hero-stats">
           <div class="hstat"><b>100 Coins</b><span>= ₹1.00 INR</span></div>
           <div class="hstat"><b>₹100 Min</b><span>UPI / PhonePe</span></div>
-          <div class="hstat"><b>₹10 + ₹50</b><span>Signup &amp; Refer</span></div>
+          <div class="hstat"><b>₹5 + ₹5</b><span>Signup &amp; Refer</span></div>
         </div>
       </div>
 
@@ -359,7 +359,7 @@
 
       <div id="auth-name-wrap" class="hidden" style="margin-bottom:10px;display:flex;flex-direction:column;gap:10px">
         <input id="auth-name" class="input" type="text" placeholder="Full Name" />
-        <input id="auth-ref" class="input" type="text" placeholder="Referral Code (Optional — ₹50 Refer Bonus)" />
+        <input id="auth-ref" class="input" type="text" placeholder="Referral Code (Optional — ₹5 Refer Bonus)" />
       </div>
       <div style="margin-bottom:10px">
         <input id="auth-email" class="input" type="email" placeholder="Gmail / Email Address" />
@@ -451,20 +451,20 @@
       <div style="font-weight:800;color:var(--navy);font-size:15px;margin-top:4px">🎮 Play &amp; Earn Game Zone</div>
       <div class="grid2">
         <button class="card" style="text-align:left;background:linear-gradient(135deg,#065F46,#10B981);color:#fff;border:none" onclick="openGameZone('snake')">
-          <div style="font-size:22px">🐍</div><b>Neon Snake</b><div style="font-size:11px;opacity:.9">Win +50 Coins</div>
+          <div style="font-size:22px">🐍</div><b>Neon Snake</b><div style="font-size:11px;opacity:.9">Win +10 Coins</div>
         </button>
         <button class="card" style="text-align:left;background:linear-gradient(135deg,#3730A3,#6366F1);color:#fff;border:none" onclick="openGameZone('puzzle')">
-          <div style="font-size:22px">🧩</div><b>Brain Puzzle</b><div style="font-size:11px;opacity:.9">Win +50 Coins</div>
+          <div style="font-size:22px">🧩</div><b>Brain Puzzle</b><div style="font-size:11px;opacity:.9">Win +10 Coins</div>
         </button>
         <button class="card" style="text-align:left;background:linear-gradient(135deg,#9A3412,#F97316);color:#fff;border:none" onclick="openGameZone('ludo')">
-          <div style="font-size:22px">🎲</div><b>Ludo Race</b><div style="font-size:11px;opacity:.9">Win +100 Coins</div>
+          <div style="font-size:22px">🎲</div><b>Ludo Race</b><div style="font-size:11px;opacity:.9">Win +15 Coins</div>
         </button>
         <button class="card" style="text-align:left;background:linear-gradient(135deg,#78350F,#D97706);color:#fff;border:none" onclick="openGameZone('carrom')">
-          <div style="font-size:22px">🎯</div><b>Carrom Board</b><div style="font-size:11px;opacity:.9">Win +100 Coins</div>
+          <div style="font-size:22px">🎯</div><b>Carrom Board</b><div style="font-size:11px;opacity:.9">Win +15 Coins</div>
         </button>
       </div>
       <button class="card" style="text-align:left;background:linear-gradient(135deg,#064E3B,#059669);color:#fff;border:none;width:100%" onclick="openGameZone('teenpatti')">
-        <div style="font-size:22px">🃏</div><b>Royal Teen Patti (Live + Chat)</b><div style="font-size:11px;opacity:.9">Live Dealer & User vs User Chat — Win +100 Coins</div>
+        <div style="font-size:22px">🃏</div><b>Royal Teen Patti (Live + Chat)</b><div style="font-size:11px;opacity:.9">Live Dealer & User vs User Chat — Win +15 Coins</div>
       </button>
       <div id="tasks-list" style="display:flex;flex-direction:column;gap:10px">Loading tasks...</div>
     </div>
@@ -682,7 +682,7 @@
       uniqueUserId: "EP-" + Math.floor(100000+Math.random()*900000),
       name: dname, email: user.email || "", phoneNumber: "",
       photoUrl: user.photoURL || "", referralCode: rcode,
-      coinBalance: 1000, walletBalance: 10, pendingRewards: 0, totalEarnings: 10,
+      coinBalance: 500, walletBalance: 5, pendingRewards: 0, totalEarnings: 5,
       todayEarnings: 10, todayEarningsDate: todayKey(), totalWithdrawn: 0,
       completedTasksCount: 0, checkInStreak: 0, lastCheckInDate: "",
       lastSpinDate: "", lastScratchDate: "", isBlocked: false,
@@ -691,7 +691,7 @@
     const bTxn = genId("SGN");
     await setDoc(doc(db, "transactions", bTxn), {
       txnId: bTxn, uid: user.uid, type: "CREDIT", category: "SIGNUP_BONUS",
-      title: "Welcome Signup Bonus (+1000 Coins)", coins: 1000, amount: 10,
+      title: "Welcome Signup Bonus (+500 Coins)", coins: 500, amount: 5,
       status: "COMPLETED", createdAt: Timestamp.now()
     });
     const refInput = (document.getElementById("auth-ref")?.value || new URLSearchParams(location.search).get("ref") || "").trim().toUpperCase();
@@ -701,12 +701,12 @@
         if (!ms.empty && ms.docs[0].id !== user.uid) {
           const rUid = ms.docs[0].id, rTxn = genId("REF");
           await updateDoc(doc(db, "users", rUid), {
-            coinBalance: increment(5000), walletBalance: increment(50),
+            coinBalance: increment(500), walletBalance: increment(5),
             totalEarnings: increment(50), updatedAt: Timestamp.now()
           });
           await setDoc(doc(db, "transactions", rTxn), {
             txnId: rTxn, uid: rUid, type: "CREDIT", category: "REFERRAL_BONUS",
-            title: `Referral Bonus: ${dname} (+5000 Coins)`, coins: 5000, amount: 50,
+            title: `Referral Bonus: ${dname} (+500 Coins)`, coins: 500, amount: 5,
             status: "COMPLETED", createdAt: Timestamp.now()
           });
         }
@@ -815,7 +815,7 @@
     const today = todayKey();
     if (userProfile.lastCheckInDate === today) return showToast("Already checked in today!");
     const streak = (userProfile.checkInStreak || 0) + 1;
-    const coins = Math.min(350, 50 * Math.min(streak, 7));
+    const coins = [5, 8, 10, 12, 15, 20, 30][Math.min(streak - 1, 6)];
     const inr = coins / 100;
     const txnId = genId("CHK");
     await setDoc(doc(db, "transactions", txnId), {
@@ -834,7 +834,7 @@
 
   // ================= SPIN & WIN =================
   window.openSpinModal = () => {
-    const segs = [50, 100, 150, 200, 300, 500];
+    const segs = [5, 8, 10, 12, 15, 25];
     showModal(`
       <h3 style="margin:0 0 6px;color:var(--navy)">Daily Spin &amp; Win 🎡</h3>
       <p style="margin:0 0 12px;font-size:12px;color:var(--muted)">1 Free Spin every day • Instant Coin credit</p>
@@ -934,7 +934,7 @@
         showToast("Daily scratch card already claimed today!");
         return;
       }
-      const prizes = [50, 100, 150, 250, 500];
+      const prizes = [5, 8, 10, 15, 20];
       const coins = prizes[Math.floor(Math.random()*prizes.length)], inr = coins/100;
       const txnId = genId("SCR"), today = todayKey();
       await setDoc(doc(db, "transactions", txnId), {
@@ -1107,7 +1107,7 @@
   window.addEventListener("message", async (ev) => {
     if (!ev.data || ev.data.type !== "GAME_WON" || !currentUser || !userProfile) return;
     const { gameName, score } = ev.data;
-    const coins = (["Ludo Race", "Classic Ludo Pro", "Carrom Striker", "Pro Carrom", "Teen Patti"].includes(gameName)) ? 100 : 50;
+    const coins = (["Ludo Race", "Classic Ludo Pro", "Carrom Striker", "Pro Carrom", "Teen Patti"].includes(gameName)) ? 15 : 10;
     const inr = coins / 100;
     const txnId = genId("GME"), today = todayKey();
     await setDoc(doc(db, "transactions", txnId), {
