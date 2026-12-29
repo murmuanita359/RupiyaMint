@@ -1171,7 +1171,7 @@
     window.scrollTo(0, 0);
   };
   window.downloadApk = () => {
-    window.open("https://murmuanita359.github.io/EarnPro-admin/invite.html", "_blank");
+    window.open("https://github.com/murmuanita359/EarnPro-admin/releases/latest/download/RupiyaMint.apk", "_blank");
   };
   window.closeModal = () => document.getElementById("modal-bg").classList.add("hidden");
   function showModal(htmlContent) {
@@ -1654,13 +1654,13 @@
 
   // ================= REFER =================
   window.copyRefLink = () => {
-    const link = `https://murmuanita359.github.io/EarnPro-admin/invite.html?ref=${userProfile?.referralCode || ''}`;
+    const link = `https://rupiyamint.vercel.app/?ref=${userProfile?.referralCode || ''}`;
     navigator.clipboard?.writeText(link);
     showToast("Referral link copied!");
   };
   window.shareWhatsApp = () => {
     const code = userProfile?.referralCode || "";
-    const link = `https://murmuanita359.github.io/EarnPro-admin/invite.html?ref=${code}`;
+    const link = `https://rupiyamint.vercel.app/?ref=${code}`;
     const msg = encodeURIComponent(`Join RupiyaMint to earn daily Coins & UPI rewards! Use my code ${code}: ${link}`);
     window.open(`https://wa.me/?text=${msg}`, "_blank");
   };
