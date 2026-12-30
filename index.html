@@ -536,6 +536,13 @@
     }
 
   </style>
+  <link rel="canonical" href="https://rupiyamint.vercel.app/" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:title" content="RupiyaMint — Play Games, Walk & Earn Real UPI Rewards" />
+  <meta property="og:description" content="Play 5 Pro Games, walk with Step Coin, claim Daily Check-In & Spin rewards, and withdraw via PhonePe / UPI." />
+  <meta property="og:url" content="https://rupiyamint.vercel.app/" />
+  <meta property="og:type" content="website" />
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"RupiyaMint","url":"https://rupiyamint.vercel.app/","applicationCategory":"GameApplication","operatingSystem":"Android, Web","description":"Play Ludo, Carrom, Teen Patti, Snake, Memory Puzzle, walk with Step Coin, and earn UPI rewards on RupiyaMint."}</script>
 </head>
 <body>
 
@@ -795,6 +802,18 @@
           };
         </script>
         <script data-cfasync="false" src="https://bauval.org/22/9e3f20cee14960ab84d8c01fe493677e"></script>
+      </div>
+
+      <!-- NEW YEAR 2027 STEP COIN CHALLENGE BANNER -->
+      <div onclick="openStepCoinModal()" style="cursor:pointer;background:linear-gradient(135deg,#071936 0%,#0B2E3C 55%,#064E3B 100%);border:1.5px solid #FBBF24;border-radius:18px;padding:14px 15px;color:#fff;box-shadow:0 10px 24px rgba(6,78,59,0.22)">
+        <div class="row" style="gap:10px">
+          <div>
+            <div style="display:inline-block;background:rgba(251,191,36,0.18);color:#FDE68A;border:1px solid rgba(251,191,36,0.45);font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:999px;margin-bottom:5px">NEW YEAR 2027 OFFER</div>
+            <div style="font-weight:900;font-size:15px;line-height:1.25">2,027 Steps Challenge</div>
+            <div style="font-size:11.5px;color:#A7F3D0;margin-top:3px">Walk 2,027 real steps &amp; unlock <b>+50 Bonus Coins</b>!</div>
+          </div>
+          <button type="button" class="btn btn-gold" style="padding:8px 13px;font-size:12px;white-space:nowrap;border-radius:12px">Start →</button>
+        </div>
       </div>
 
       <div class="card" style="border:1px solid #DDE5F0;box-shadow:0 4px 14px rgba(12,26,50,0.05)">
@@ -1705,6 +1724,16 @@
         <div id="st-info" style="background:rgba(255,255,255,0.07);border-radius:10px;padding:8px;font-size:11.5px;color:#FDE047;font-weight:700;margin-bottom:10px;">
           50 Real Kadam = +1 Coin • Unclaimed: ${Math.max(0, st.steps - st.claimed)} Kadam
         </div>
+        <div style="background:rgba(251,191,36,0.11);border:1px solid rgba(251,191,36,0.42);border-radius:12px;padding:10px;margin-bottom:10px;text-align:left">
+          <div class="row" style="font-size:11.5px;font-weight:800;color:#FDE68A;margin-bottom:6px">
+            <span>NEW YEAR 2027 CHALLENGE</span>
+            <span id="st-ny-prog">${Math.min(st.steps, 2027)} / 2,027</span>
+          </div>
+          <div style="height:8px;background:rgba(255,255,255,0.14);border-radius:99px;overflow:hidden;margin-bottom:8px">
+            <div id="st-ny-bar" style="height:100%;width:${Math.min(100, Math.round((st.steps/2027)*100))}%;background:linear-gradient(90deg,#10B981,#FBBF24);border-radius:99px;transition:width 0.25s"></div>
+          </div>
+          <button id="st-ny-claim" class="btn btn-gold" style="width:100%;padding:8px 10px;font-size:12px">Walk 2,027 steps for +50 Bonus Coins</button>
+        </div>
         <button id="st-claim" class="btn btn-mint" style="width:100%;margin-bottom:8px">Claim Step Coins</button>
         <button id="st-toggle" class="btn btn-gold" style="width:100%">▶ Start Real Walking Sensor</button>
       </div>
@@ -1726,6 +1755,28 @@
       btn.textContent = remDaily <= 0
         ? "Daily Limit Reached (+200 Coins)"
         : (claimable > 0 ? `Claim +${claimable} Coins (₹${(claimable/100).toFixed(2)})` : `Walk ${50 - (unclaimed % 50)} more kadam to claim`);
+
+      const nyClaimed = !!(userProfile?.newYear2027StepClaimed || localStorage.getItem("rm_ny2027_step_claimed") === "1");
+      const nyProg = document.getElementById("st-ny-prog");
+      const nyBar = document.getElementById("st-ny-bar");
+      const nyBtn = document.getElementById("st-ny-claim");
+      if (nyProg) nyProg.textContent = `${Math.min(st.steps, 2027)} / 2,027`;
+      if (nyBar) nyBar.style.width = `${Math.min(100, Math.round((st.steps / 2027) * 100))}%`;
+      if (nyBtn) {
+        if (nyClaimed) {
+          nyBtn.disabled = true;
+          nyBtn.style.opacity = "0.75";
+          nyBtn.textContent = "New Year +50 Bonus Claimed ✓";
+        } else if (st.steps >= 2027) {
+          nyBtn.disabled = false;
+          nyBtn.style.opacity = "1";
+          nyBtn.textContent = "Claim +50 New Year Bonus (₹0.50)";
+        } else {
+          nyBtn.disabled = true;
+          nyBtn.style.opacity = "0.7";
+          nyBtn.textContent = `Walk ${2027 - st.steps} more steps for +50 Bonus`;
+        }
+      }
     }
 
     window.rmStopSteps = () => {
@@ -1795,6 +1846,32 @@
         showToast(`👟 ${usedSteps} Kadam! +${coins} Coins (₹${inr.toFixed(2)}) credited!`);
       } catch (e) {
         showToast("Could not claim step coins: " + e.message);
+      }
+    };
+
+    document.getElementById("st-ny-claim").onclick = async () => {
+      if (!currentUser || !userProfile) return;
+      const nyClaimed = !!(userProfile.newYear2027StepClaimed || localStorage.getItem("rm_ny2027_step_claimed") === "1");
+      if (nyClaimed) return showToast("New Year 2027 Step Bonus already claimed!");
+      if (st.steps < 2027) return showToast(`Walk ${2027 - st.steps} more real steps to unlock +50 Bonus!`);
+      try {
+        const coins = 50, inr = 0.50, txnId = genId("NY27");
+        await setDoc(doc(db, "transactions", txnId), {
+          txnId, uid: currentUser.uid, type: "CREDIT", category: "NEW_YEAR_STEP_2027",
+          title: "New Year 2027 Challenge: 2,027 Steps (+50 Coins)", coins, amount: inr,
+          status: "COMPLETED", createdAt: Timestamp.now()
+        });
+        await updateDoc(doc(db, "users", currentUser.uid), {
+          coinBalance: increment(coins), walletBalance: increment(inr), totalEarnings: increment(inr),
+          todayEarnings: (userProfile.todayEarningsDate === today ? Number(userProfile.todayEarnings||0) : 0) + inr,
+          todayEarningsDate: today, newYear2027StepClaimed: true, updatedAt: Timestamp.now()
+        });
+        localStorage.setItem("rm_ny2027_step_claimed", "1");
+        userProfile.newYear2027StepClaimed = true;
+        sfxCoin(); refreshUI();
+        showToast("Happy New Year 2027! +50 Bonus Coins (₹0.50) credited!");
+      } catch (e) {
+        showToast("Could not claim New Year bonus: " + e.message);
       }
     };
 
